@@ -1,0 +1,47 @@
+pipeline {
+
+    agent any
+
+    tools {
+        jdk 'dev_jdk'
+    }
+
+    environment {
+        SCANNER_HOME = tool 'Sonar_Scanner'
+    }
+
+    stages {
+
+        stage('Git Checkout') {
+            steps {
+                git branch: 'main',
+                url: 'https://github.com/DEVARAJH405/Employee-Management-System.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                bat 'mvn clean install'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn test'
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                bat """
+                %SCANNER_HOME%\\bin\\sonar-scanner ^
+                -Dsonar.projectName=EmployeeManagement ^
+                -Dsonar.projectKey=EmployeeManagement ^
+                -Dsonar.host.url=http://localhost:9000 ^
+                -Dsonar.login=YOUR_TOKEN ^
+                -Dsonar.java.binaries=.
+                """
+            }
+        }
+    }
+}
